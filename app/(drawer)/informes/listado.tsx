@@ -31,11 +31,12 @@ export default function ListaSolicitudes() {
   const obtenerRendiciones = async () => {
     try {
       const token = await AsyncStorage.getItem("token");
+      const userId = await AsyncStorage.getItem("userId");
 
       if (!token) throw new Error("No existe token en sesión");
 
       const response = await fetch(
-        `${API_URL}/expensereports?sortfield=t.rowid&sortorder=ASC&limit=100`,
+        `${API_URL}/expensereports?sortfield=t.rowid&sortorder=ASC&user_ids=${userId}`,
         {
           method: "GET",
           headers: {
