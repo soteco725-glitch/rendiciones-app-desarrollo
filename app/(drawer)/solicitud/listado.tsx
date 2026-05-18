@@ -181,7 +181,7 @@ export default function ListaSolicitudes() {
       <View style={styles.header}>
         <Ionicons name="wallet-outline" size={26} color="#111" />
         <View>
-          <Text style={styles.title}>Solicitudes de Dinero</Text>
+          <Text style={styles.title}>Listado Solicitudes de Dinero</Text>
           <Text style={styles.subtitle}>Listado general</Text>
         </View>
       </View>

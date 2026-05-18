@@ -491,12 +491,7 @@ const VolverBorradorSolicitud = async () => {
             </Text>
           </View>
 
-          <View style={styles.item}>
-            <Text style={styles.label}>Fecha fin</Text>
-            <Text style={styles.value}>
-              {formatDate(solicitud.date_fin)}
-            </Text>
-          </View>
+         
 
         </View>
 

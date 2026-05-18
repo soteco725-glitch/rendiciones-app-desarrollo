@@ -6,13 +6,13 @@ import React, { useEffect, useState } from "react";
 
 import { Picker } from "@react-native-picker/picker";
 import {
-    ActivityIndicator,
-    Alert,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
+  ActivityIndicator,
+  Alert,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from "react-native";
 
 // 🔹 URL base Dolibarr
@@ -136,8 +136,7 @@ export default function CreateExpenseScreen() {
       const userId = await AsyncStorage.getItem('userId');
       const body = {
         fk_user : userId,
-        date_debut: formatDate(dateStart),
-        date_fin: formatDate(dateEnd),
+        date_debut: formatDate(dateStart),        
         fk_validator: validator.id,
         fk_type: tipoRequerimiento, 
         cash: parseFloat(monto),
@@ -206,22 +205,7 @@ export default function CreateExpenseScreen() {
         />
       )}
 
-      {/* Fecha final */}
-      <Text style={styles.label}>Fecha final</Text>
-      <TouchableOpacity style={styles.input} onPress={() => setShowEnd(true)}>
-        <Text>{dateEnd.toLocaleDateString()}</Text>
-      </TouchableOpacity>
-      {showEnd && (
-        <DateTimePicker
-          value={dateEnd}
-          mode="date"
-          display="default"
-          onChange={(event, selectedDate) => {
-            setShowEnd(false);
-            if (selectedDate) setDateEnd(selectedDate);
-          }}
-        />
-      )}
+      
 
       {/* Usuario logueado */}
       <Text style={styles.label}>Usuario</Text>

@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { router } from "expo-router";
-import { useEffect, useState } from "react";
+import { router, useFocusEffect } from "expo-router";
+import { useCallback, useState } from "react";
 
 import {
   ActivityIndicator,
@@ -24,38 +24,56 @@ export default function ListaSolicitudes() {
   const [filtro, setFiltro] = useState("TODOS");
   const [filtroRef, setFiltroRef] = useState("");
 
-  useEffect(() => {
+  //useEffect(() => {
+   // obtenerRendiciones();
+ // }, []);
+ useFocusEffect(
+  useCallback(() => {
     obtenerRendiciones();
-  }, []);
+  }, [])
+);
 
   const obtenerRendiciones = async () => {
-    try {
-      const token = await AsyncStorage.getItem("token");
-      const userId = await AsyncStorage.getItem("userId");
+  try {
+    const token = await AsyncStorage.getItem("token");
+    const userId = await AsyncStorage.getItem("userId");
+    const userValidador = await AsyncStorage.getItem("userValidador");
 
-      if (!token) throw new Error("No existe token en sesión");
+    if (!token) throw new Error("No existe token en sesión");
 
-      const response = await fetch(
-        `${API_URL}/expensereports?sortfield=t.rowid&sortorder=ASC&user_ids=${userId}`,
-        {
-          method: "GET",
-          headers: {
-            Accept: "application/json",
-            DOLAPIKEY: token,
-          },
-        }
-      );
+    let url = "";
 
-      const result = await response.json();
-      const soloCabeceras = result.map(({ lines, ...cabecera }) => cabecera);
+    if (!userValidador?.trim()) {
+      // 👉 SIN validador
+      url = `${API_URL}/expensereports?sortfield=t.rowid&sortorder=ASC&limit=100&sqlfilters=${encodeURIComponent(`(fk_user_author=${userId})`)}`;
+    } else {
+      // 👉 CON validador
+      const filtros = `(fk_user_author=${userId}) or (fk_user_valid=${userValidador})`;
 
-      setData(soloCabeceras);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
+      url = `${API_URL}/expensereports?sortfield=t.rowid&sortorder=ASC&limit=100&sqlfilters=${encodeURIComponent(filtros)}`;
     }
-  };
+
+    console.log("🌐 URL FINAL:", url);
+
+    const response = await fetch(url, {
+      method: "GET",
+      headers: {
+        Accept: "application/json",
+        DOLAPIKEY: token,
+      },
+    });
+
+    const result = await response.json();
+    const soloCabeceras = result.map(({ lines, ...cabecera }) => cabecera);
+
+    setData(soloCabeceras);
+
+  } catch (err: any) {
+    setError(err.message);
+  } finally {
+    setLoading(false);
+  }
+};
 
   const mapEstado = (status) => {
     switch (status) {
@@ -179,7 +197,7 @@ export default function ListaSolicitudes() {
       <View style={styles.header}>
         <Ionicons name="document-text-outline" size={26} color="#111" />
         <View>
-          <Text style={styles.title}>Solicitudes</Text>
+          <Text style={styles.title}>Listado de Informe de Gastos</Text>
           <Text style={styles.subtitle}>Gestión de rendiciones</Text>
         </View>
       </View>
